@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conclusões e recomendações do Lume</title><style>body{max-width:1000px;margin:40px auto;padding:0 24px;font:16px/1.7 system-ui,sans-serif;color:#18251b;background:#fafcf9}a{color:#136c2a}h1,h2,h3{line-height:1.2}table{border-collapse:collapse;display:block;overflow:auto}th,td{border:1px solid #ccd5ca;padding:10px;text-align:left;vertical-align:top}pre{overflow:auto;background:#eef2ec;padding:16px}code{font-size:.9em}.nota{background:#edf3e9;padding:16px;border-radius:8px}</style><body><a href="../index.html">← Voltar ao Lume</a><p class="nota">Cópia da seção 4 da documentação do projeto, com suas referências.</p><h2><a name="c4"></a>4. Conclusões e Recomendações</h2>
+<p>O Lume foi desenvolvido para reduzir a dependência de listas e contagem manual na etapa mais incerta de uma evacuação na Unipar: saber quem já chegou ao ponto de encontro e quem ainda precisa de atenção. Esta seção responde a duas perguntas: como o protótipo atende aos objetivos da seção 1.1 e, a partir dos ensaios das seções 3.4.4 e 3.4.5, quais melhorias e recomendações a equipe propõe ao parceiro.</p>
+<h3>4.1. Atendimento aos objetivos do projeto</h3>
+<p>O protótipo demonstra, em bancada, o caminho completo entre a emergência e a informação para a gestão: duas leitoras ESP32 detectam as tags BLE, publicam no broker EMQX por MQTT, a API decide a zona provável e controla a evacuação, e o dashboard e as próprias placas mostram o andamento. O Quadro 46 relaciona cada objetivo específico ao que foi comprovado e ao que ainda falta.</p>
+<p><strong>Quadro 46 – Atendimento aos objetivos específicos</strong></p>
+<table>
+<thead>
+<tr>
+  <th><strong>Objetivo específico (seção 1.1.2)</strong></th>
+  <th><strong>Como o protótipo atende</strong></th>
+  <th><strong>Evidência</strong></th>
+  <th><strong>Situação</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Visibilidade em tempo real da localização das pessoas</td>
+  <td>Planta com a zona provável de cada pessoa, a última zona e o horário da última leitura; indicação de sinal recente, sinal perdido e leitora sem conexão. A posição na planta é estimativa por RSSI, e a unidade de decisão é a zona.</td>
+  <td>CT37, CT39; Figuras 83, 84, 91 e 92</td>
+  <td>Atendido em bancada</td>
+</tr>
+<tr>
+  <td>Orientação dos colaboradores até um local seguro</td>
+  <td>O buzzer e o LCD sinalizam a evacuação, o prazo e o vencimento. O áudio por setor e a fita no chão, previstos na arquitetura, não foram montados, e as rotas por setor existem só no modo de demonstração.</td>
+  <td>CT36, CT38, CT39; Figura 68</td>
+  <td>Parcial</td>
+</tr>
+<tr>
+  <td>Confirmação confiável e imediata da chegada ao ponto de encontro</td>
+  <td>A chegada provável é registrada pela API uma única vez por pessoa, só com a zona segura confirmada; a detecção fora dela mantém a pessoa pendente. A presença validada pela brigada está implementada apenas no modo de demonstração.</td>
+  <td>CT38, CT39; Figuras 70, 71 e 94</td>
+  <td>Atendido para a chegada provável; parcial para a presença validada</td>
+</tr>
+<tr>
+  <td>Manter gestores e equipes informados</td>
+  <td>Contagem de chegadas e pendências no painel, <code>TODOS CHEGARAM</code> e <code>PRAZO EXPIRADO</code> nos LCDs, LEDs verde e vermelho, alerta de pedido de apoio com a leitora e o horário.</td>
+  <td>CT36, CT38, CT39; Figuras 76 e 82</td>
+  <td>Atendido em bancada</td>
+</tr>
+<tr>
+  <td>Rastreabilidade das ações</td>
+  <td>Eventos de detecção, início, chegada provável e encerramento com identificador e horário, preservados após o reinício da API; escritas autenticadas e auditadas por perfil.</td>
+  <td>CT40; Quadro 41</td>
+  <td>Atendido em ensaio de software</td>
+</tr>
+<tr>
+  <td>Agilidade na tomada de decisão</td>
+  <td>Pendências destacadas com a última zona conhecida no vencimento do prazo, e pedido de apoio que identifica a leitora que precisa de um responsável.</td>
+  <td>CT36, CT39; Figuras 77 e 82</td>
+  <td>Atendido em bancada</td>
+</tr>
+</tbody>
+</table>
+<p><em>Fonte: elaborado pelos autores (2026).</em></p>
+<p>Em síntese, o protótipo cumpre o objetivo central de substituir a contagem manual por um registro digital, com horário e origem, de quem chegou ao ponto de encontro, e preserva as regras de segurança definidas com a Unipar: a detecção de uma tag indica chegada provável, e não presença confirmada; a falta de leitura nunca é tratada como ausência física; e a decisão final sobre cada pessoa continua com a brigada. O critério de sucesso da seção 3.1.3.5, de consolidar 100% da população em até 10 minutos, <strong>ainda não foi medido</strong>: os ensaios usaram duas pessoas, duas leitoras e prazo de 60 s, e a latência entre a detecção e o painel não foi quantificada. Esses números dependem de um simulado em ambiente representativo.</p>
+<h3>4.2. Melhorias futuras indicadas pelos testes</h3>
+<p>As melhorias a seguir partem do que os ensaios mostraram, e não de recursos novos. Estão ordenadas pela influência na confiabilidade da informação entregue à SSMAQ.</p>
+<ol>
+<li><strong>Tags com anúncio mais frequente.</strong> Na bancada, a iTAG anunciou cerca de uma vez a cada 6 s, com pausas de até 30 s, o que obrigou a tolerância de sinal perdido de 20 s (seção 3.3.6) e atrasa tanto a chegada provável quanto o aviso de sinal perdido. Crachás BLE com intervalo configurável, ou celulares, que anunciam a cada 100 ms, reduzem esse atraso.</li>
+<li><strong>Calibração do RSSI e posicionamento das leitoras.</strong> O modelo de distância usa −61 dBm a 1 m e expoente 3, valores de referência ainda não calibrados, e as áreas de alcance da A-02 e da B-03 se sobrepõem (Figura 91). Em campo, é preciso medir o sinal nas condições reais da planta, posicionar as leitoras para reduzir a sobreposição na entrada do ponto de encontro e usar três ou mais leitoras por área se a posição dentro da zona for necessária.</li>
+<li><strong>Presença validada integrada à API.</strong> A conferência da brigada (RF045 e RN19) funciona só no modo de demonstração. Gravá-la na API, com usuário e horário, completa a dupla confirmação, que é o principal diferencial da solução.</li>
+<li><strong>Comunicação segura e sem perdas.</strong> Ativar TLS nas portas 8883 e 8084, publicar as detecções com QoS 1, consumir a confirmação de gravação na placa e guardar a fila na memória flash, para que uma reinicialização da ESP32 não apague leituras feitas sem conexão.</li>
+<li><strong>Leitora sem conexão.</strong> O dashboard já indica a leitora desconectada (Figura 92); o próximo passo é transformar a queda da leitora do ponto de encontro em alerta explícito para a gestora, já que, enquanto ela estiver desligada, nenhuma chegada provável é registrada ali.</li>
+<li><strong>Orientação e energia de reserva.</strong> Montar o módulo de áudio por setor (ESP32 com DFPlayer Mini) e a bateria de reserva previstos na seção 3.3.5, e medir a inteligibilidade da mensagem e a autonomia, como definido nas métricas da seção 3.1.3.5.</li>
+<li><strong>Sensores ambientais.</strong> O MQ-135 respondeu ao álcool (CT35), mas não detecta cloro. Uma versão para a planta deve receber o estado dos detectores de gás certificados já instalados, e não depender de um sensor de bancada.</li>
+</ol>
+<h3>4.3. Recomendações à Unipar</h3>
+<ol>
+<li><strong>Validar em um simulado controlado antes de qualquer expansão.</strong> Usar um exercício de abandono já previsto pela NR-1<sup><a href="#ref39">39</a></sup>, em uma única área escolhida pela SSMAQ, com o Lume operando em paralelo à contagem manual. Comparar tempo, precisão da contagem e rastreabilidade, como a própria Unipar propôs<sup><a href="#ref38">38</a></sup>, e só então fixar as metas numéricas da seção 3.1.3.5.</li>
+<li><strong>Manter o Lume como apoio aos procedimentos existentes.</strong> O sistema não comanda o alarme industrial e não substitui a brigada: a contagem manual deve continuar como referência até que o simulado comprove a concordância entre o painel e a verdade de campo.</li>
+<li><strong>Certificar o hardware antes de instalá-lo na área operacional.</strong> As placas, os alto-falantes e as baterias usados no protótipo não são certificados para atmosferas explosivas. Em áreas classificadas, os equipamentos precisam de avaliação e certificação específicas<sup><a href="#ref44">44</a></sup>, como já indicado na matriz de riscos (R06).</li>
+<li><strong>Tratar a localização como dado pessoal.</strong> A tag associa uma pessoa a uma zona e a um horário. O uso deve seguir a política de privacidade da seção 3.1.6 e a LGPD<sup><a href="#ref36">36</a></sup>: monitoramento ao vivo só durante o cenário ativo, retenção definida e acesso restrito por perfil.</li>
+<li><strong>Escolher a tag com base em teste de campo.</strong> Antes de comprar crachás em escala, testar a cadência de anúncio, a autonomia da bateria e o alcance com o uso de EPI, já que esses três fatores determinam o tempo até a chegada provável.</li>
+<li><strong>Planejar a infraestrutura de rede.</strong> As leitoras dependem do Wi-Fi para publicar; o ponto de encontro precisa de cobertura confiável e de energia de reserva, e a queda de uma leitora deve ter procedimento definido, com a conferência presencial como contingência (Figura 96).</li>
+</ol>
+<h3>4.4. Considerações finais</h3>
+<p>Ao longo das cinco sprints, o Lume evoluiu de uma simulação no Wokwi para duas leitoras físicas integradas a broker, API, bancos de dados e dashboard, com casos de teste registrados em cada sprint e evidências em vídeo. O protótipo não está pronto para operar em uma planta química, mas mostra que é viável trocar a contagem manual por um registro digital rastreável sem abrir mão da conferência humana. O próximo passo recomendado é um simulado controlado com a SSMAQ, que permita medir o ganho real de tempo e precisão e decidir, com dados, se a solução deve avançar para um piloto.</p>
+<h3>Referências citadas</h3>
+<p><a name="ref39"></a><sup>39</sup> BRASIL. Ministério do Trabalho e Emprego. <strong>NR-1</strong>: disposições gerais e gerenciamento de riscos ocupacionais. Brasília, 2025. Disponível em: https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/nr-01-atualizada-2025-i.pdf. Acesso em: 18 out. 2026.</p>
+<p><a name="ref38"></a><sup>38</sup> UNIPAR; INTELI. <strong>Kick-off Unipar + Inteli</strong>: evacuação segura, em tempo real. São Paulo, 16 out. 2026. Apresentação do parceiro.</p>
+<p><a name="ref44"></a><sup>44</sup> ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. <strong>ABNT NBR IEC 60079-10-1:2018</strong>: atmosferas explosivas: parte 10-1: classificação de áreas: atmosferas explosivas de gases. Rio de Janeiro: ABNT, 2018.</p>
+<p><a name="ref36"></a><sup>36</sup> BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Proteção de Dados Pessoais (LGPD). <strong>Diário Oficial da União</strong>, Brasília, DF, 15 ago. 2018. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm. Acesso em: 18 out. 2026.</p>
+</body></html>
