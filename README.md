@@ -14,7 +14,7 @@ Em **Settings → Pages → Build and deployment**, use:
 
 O `index.html` fica na raiz. O arquivo `.nojekyll` permite publicar os arquivos estáticos diretamente. Novos commits na `main` atualizam o site automaticamente.
 
-Todos os caminhos dos recursos são relativos e funcionam no endereço `/Projeto-Lume/`, inclusive as páginas em `docs/`. Para abrir o tema claro, acrescente `?tema=claro` ao endereço.
+Todos os caminhos dos recursos são relativos e funcionam no endereço `/Projeto-Lume/`, inclusive as páginas em `docs/`. O modo claro é o padrão. Use o botão de tema ou acrescente `?tema=escuro` ao endereço para abrir o modo escuro.
 
 ## Abrir localmente
 

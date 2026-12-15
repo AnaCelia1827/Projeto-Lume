@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="claro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -305,7 +305,7 @@ footer h2 em{font-style:normal;color:var(--neon)}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pin .layer,.scrollcue i{animation:none}*{transition:none!important}}
 
-/* versão clara: ?tema=claro ou o botão de tema no menu. Mesmas peças, fundo branco e verde mais escuro nos textos */
+/* versão clara por padrão; ?tema=escuro ou o botão de tema no menu alternam a aparência */
 html.claro{color-scheme:light;--w0:#5fe882;--w1:#3fd668;--w2:#23bf50;--w3:#14a13f;--w4:#f7f8f5;--bg:#f7f8f5;--bg2:#edf1eb;--line:#dce2db;--ink:#0b130c;--muted:#5a655b;--dim:#c5ccc4;--acc:#07902a}
 .claro .pill{border-color:#0b130c40;color:var(--ink)}
 .claro .pill:hover,.claro .pill.go:hover{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -355,7 +355,7 @@ html.claro{color-scheme:light;--w0:#5fe882;--w1:#3fd668;--w2:#23bf50;--w3:#14a13
 .theme .sun,.claro .theme .moon{display:none}.claro .theme .sun{display:block}
 @media(max-width:820px){.theme{margin-left:auto}.theme+.burger{margin-left:0}}
 </style>
-<script>if(/[?&]tema=claro\b/.test(location.search))document.documentElement.classList.add("claro")</script>
+<script>document.documentElement.classList.toggle("claro",new URLSearchParams(location.search).get("tema")!=="escuro")</script>
 </head>
 <body>
 <header class="nav">
@@ -368,7 +368,7 @@ html.claro{color-scheme:light;--w0:#5fe882;--w1:#3fd668;--w2:#23bf50;--w3:#14a13
     <li><a href="#painel">O painel</a></li>
     <li><a href="#contato">Próximo passo</a></li>
   </ul>
-  <button class="theme" type="button" id="theme" aria-label="Ver a versão clara"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+  <button class="theme" type="button" id="theme" aria-label="Ver a versão escura"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
   <button class="burger" type="button" aria-label="Abrir o menu" aria-expanded="false" aria-controls="overlay"><i></i><i></i></button>
 </header>
 <nav class="overlay" id="overlay" aria-label="Menu">
@@ -821,11 +821,11 @@ html.claro{color-scheme:light;--w0:#5fe882;--w1:#3fd668;--w2:#23bf50;--w3:#14a13
     }
   }
 
-  // tema: alterna entre a versão escura e a clara e guarda a escolha no endereço (?tema=claro)
+  // tema: claro por padrão; guarda a escolha no endereço (?tema=claro ou ?tema=escuro)
   {
     const b=$('theme'),root=document.documentElement;
     const sync=()=>{const c=root.classList.contains('claro');b.setAttribute('aria-label',c?'Ver a versão escura':'Ver a versão clara');document.querySelector('meta[name=theme-color]')?.setAttribute('content',c?'#f7f8f5':'#0c0f0c')};
-    b.addEventListener('click',()=>{root.classList.toggle('claro');const u=new URL(location);root.classList.contains('claro')?u.searchParams.set('tema','claro'):u.searchParams.delete('tema');history.replaceState(null,'',u);sync()});
+    b.addEventListener('click',()=>{root.classList.toggle('claro');const u=new URL(location);u.searchParams.set('tema',root.classList.contains('claro')?'claro':'escuro');history.replaceState(null,'',u);sync()});
     sync();
   }
 
